@@ -59,5 +59,28 @@ class Controller:
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    def handle_cammino_minimo(self, e):
+        """Callback per il pulsante 'Cammino Minimo'."""
+        if getattr(self._model, "G", None) is None:
+            return
 
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
+
+        cammino = self._model.get_shortest_path(soglia)  # Tecnica Networkx
+        #cammino = self._model.get_shortest_path_recursive(soglia)  # Tecnica ricorsione
+        self._view.lista_visualizzazione_3.controls.clear()
+
+        if len(cammino) == 0:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Nessun cammino valido trovato."))
+        else:
+            for i in range(len(cammino)-1):
+                u = cammino[i]
+                v = cammino[i+1]
+                peso = self._model.G[u][v]["weight"]
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(f"{u} --> {v} (peso: {peso:.2f})"))
+
+        self._view.page.update()
